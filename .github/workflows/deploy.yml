@@ -24,7 +24,8 @@ jobs:
           service_account: github-deploy@sorvetini-sorvetes.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Publicar
         working-directory: _site/sorvetini-firebase
         run: npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project sorvetini-sorvetes --non-interactive
+
