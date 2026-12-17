@@ -2,16 +2,29 @@ name: Publicar no Firebase
 on:
   push:
     branches: [main]
+    paths: ['sorvetini-v*.zip']
   workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Descompactar o zip de maior versao
+        run: |
+          Z=$(ls sorvetini-v*.zip | sort -V | tail -1)
+          echo "Publicando $Z"
+          mkdir _site && unzip -oq "$Z" -d _site
+          test -f _site/sorvetini-firebase/firebase.json
       - uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/291798437824/locations/global/workloadIdentityPools/github/providers/sorvetini
+          service_account: github-deploy@sorvetini-sorvetes.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project sorvetini-sorvetes --non-interactive
+      - name: Publicar
+        working-directory: _site/sorvetini-firebase
+        run: npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project sorvetini-sorvetes --non-interactive
